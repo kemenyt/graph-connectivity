@@ -31,6 +31,12 @@
 -- Goldberg and Tarjan bound the number of operations by \(O(n^3)\) for \(n\)
 -- vertices.
 --
+-- One heuristic is added, the /gap/ rule of Cherkassky and Goldberg (1997):
+-- when a relabel leaves no vertex at some height \(g < n\), every vertex
+-- between \(g\) and \(n\) is lifted to \(n\) at once, since none of them can
+-- reach the sink any more. Excess that cannot reach the sink then goes back to
+-- the source without climbing to \(n\) one relabel at a time.
+--
 -- Here the residual capacities, the excesses, the heights and each vertex's
 -- current arc live in persistent maps ("Data.Map.Strict"), so each step costs
 -- \(O(\log n)\) more than it would with arrays.
@@ -123,6 +129,11 @@ data State = State
     -- there on; absent vertices start at the beginning of their list.
   , active   :: !(Queue Vertex)
     -- ^ The active vertices, apart from the one being discharged.
+  , levels   :: !(Map Int Int)
+    -- ^ How many vertices other than the source are at each height below
+    -- 'top'; heights with none are absent.
+  , top      :: !Int
+    -- ^ \(n\), the number of vertices, the source's height.
   }
 
 residualOf :: State -> Vertex -> Vertex -> Int
@@ -145,13 +156,17 @@ neighboursOf net u = Map.findWithDefault [] u (neighbours net)
 initGoldberg :: Network -> Vertex -> Vertex -> State
 initGoldberg net s t = foldl' saturate start (neighboursOf net s)
  where
+  n = Map.size (neighbours net)
+  others = Map.size (Map.delete s (neighbours net))
   start =
     State
       { residual = capacity net
       , excess = Map.empty
-      , height = Map.singleton s (Map.size (neighbours net))
+      , height = Map.singleton s n
       , current = Map.empty
       , active = Queue.empty
+      , levels = if others > 0 then Map.singleton 0 others else Map.empty
+      , top = n
       }
   saturate st v = case residualOf st s v of
     c | c > 0 -> pushFlow s t s v c st
@@ -214,12 +229,42 @@ relabel :: Network -> Vertex -> State -> State
 relabel net u st = case [heightOf st v | v <- neighboursOf net u, residualOf st u v > 0] of
   [] -> rewound
   h : hs ->
-    rewound
-      { height = Map.insert u (1 + foldl' min h hs) (height st)
-      , active = Queue.push u (active st)
-      }
+    let h1 = 1 + foldl' min h hs
+     in gap h0 $
+          rewound
+            { height = Map.insert u h1 (height st)
+            , levels = enter h1 (leave h0 (levels st))
+            , active = Queue.push u (active st)
+            }
  where
+  h0 = heightOf st u
   rewound = st {current = Map.delete u (current st)}
+  enter h
+    | h < top st = Map.insertWith (+) h 1
+    | otherwise = id
+  leave h
+    | h < top st = Map.update (\c -> if c > 1 then Just (c - 1) else Nothing) h
+    | otherwise = id
+
+-- The gap heuristic (Cherkassky and Goldberg, 1997). If no vertex is left at a
+-- height g below n, no vertex above g can reach the sink: a residual path drops
+-- at most one level per arc, so it would have to pass through height g. Such
+-- vertices can only return their excess to the source, so they are lifted to
+-- n at once rather than one relabel at a time. The labels stay valid: a
+-- residual arc (u,v) out of a lifted u had h(u) <= h(v) + 1 and h(u) > g, so
+-- h(v) > g too, and v was lifted as well or was already at n or above.
+gap :: Int -> State -> State
+gap g st
+  | g < n && Map.notMember g (levels st) =
+      st
+        { height = foldl' (\m v -> Map.insert v n m) (height st) lifted
+        , levels = fst (Map.split g (levels st))
+        , current = foldl' (flip Map.delete) (current st) lifted
+        }
+  | otherwise = st
+ where
+  n = top st
+  lifted = [v | (v, h) <- Map.toList (height st), h > g, h < n]
 
 -- The flow on an arc (u,v) is its capacity less its residual capacity, when
 -- that is positive; of two opposite arcs, only one can carry flow this way.
