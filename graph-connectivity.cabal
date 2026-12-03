@@ -50,3 +50,23 @@ executable graph-connectivity
   build-depends:
     , base
     , graph-connectivity
+
+test-suite spec
+  import:         warnings, language
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is:        Spec.hs
+  other-modules:
+    BruteForce
+    ConnectivitySpec
+    Gen
+    Graphs
+    MaxFlowSpec
+    QueueSpec
+
+  build-depends:
+    , base
+    , containers
+    , graph-connectivity
+    , hspec               >=2.10 && <2.12
+    , QuickCheck          >=2.14 && <2.17

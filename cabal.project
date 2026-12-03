@@ -5,3 +5,4 @@ packages: .
 -- deliberately (`cabal update`, then a new date here).
 index-state: hackage.haskell.org 2026-12-02T20:51:29Z
 
+tests: True
