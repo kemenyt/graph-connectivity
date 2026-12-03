@@ -18,7 +18,7 @@
 --   \(v_{\mathrm{in}}\) to \(v_{\mathrm{out}}\), and every edge \(uv\) the arcs
 --   \(u_{\mathrm{out}} v_{\mathrm{in}}\) and \(v_{\mathrm{out}} u_{\mathrm{in}}\);
 --   a flow from \(s_{\mathrm{out}}\) to \(t_{\mathrm{in}}\) then counts paths that
---   share no inner vertex. Following Even (1975), only non-adjacent pairs
+--   share no inner vertex. After an idea of Even (1975), only non-adjacent pairs
 --   \(\{v_i, v_j\}\) with \(i \le k + 1\) are tried, \(k\) the least value so far:
 --   at most \((\kappa + 1)(n - 1 - \delta)\) flow computations.
 --
