@@ -3,6 +3,7 @@
 -- connectivity.
 module Main (main) where
 
+import Control.Exception (IOException, displayException, try)
 import System.Environment (getArgs)
 import System.Exit (ExitCode (..), exitWith)
 import System.IO (hPutStr, hPutStrLn, stderr)
@@ -30,8 +31,16 @@ main = do
     [a] | a `elem` ["-h", "--help"] -> putStr usage
     [] -> run "<stdin>" =<< getContents
     ["-"] -> run "<stdin>" =<< getContents
-    [path] -> run path =<< readFile path
+    -- An unknown option, not a file: a file named so can be given as ./-x.
+    [('-' : _)] -> hPutStr stderr usage >> exitWith (ExitFailure 2)
+    [path] -> either cannotRead (run path) =<< try (readFile path)
     _ -> hPutStr stderr usage >> exitWith (ExitFailure 2)
+
+-- One line, instead of the uncaught exception's backtrace.
+cannotRead :: IOException -> IO ()
+cannotRead e = do
+  hPutStrLn stderr ("graph-connectivity: " ++ displayException e)
+  exitWith (ExitFailure 1)
 
 run :: FilePath -> String -> IO ()
 run name input = case parseGraph input of

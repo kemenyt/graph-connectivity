@@ -52,7 +52,8 @@ $ printf '1 2\n2 x\n' | graph-connectivity
 <stdin>:2: expected one or two integers, found "2 x"
 ```
 
-A malformed line exits with status 1; wrong arguments exit with 2.
+A malformed line or a file that cannot be read exits with status 1; an unknown option or
+more than one argument exits with 2, after the usage text.
 
 ### The library
 
