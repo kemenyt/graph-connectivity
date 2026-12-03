@@ -1,0 +1,52 @@
+cabal-version:      3.0
+name:               graph-connectivity
+version:            0.1.0.0
+synopsis:           Vertex and edge connectivity of undirected graphs by maximum flow
+description:
+  The vertex connectivity and the edge connectivity of a finite undirected
+  graph, through Menger's theorem: each is the least of a few maximum flows in
+  a network with unit capacities, computed by the FIFO push–relabel algorithm
+  of Goldberg and Tarjan on persistent maps. Comes with a small executable
+  that reads an edge list.
+category:           Graphs, Algorithms
+license:            MIT
+license-file:       LICENSE
+author:             Tamás Kemény
+homepage:           https://github.com/kemenyt/graph-connectivity
+bug-reports:        https://github.com/kemenyt/graph-connectivity/issues
+build-type:         Simple
+tested-with:        GHC ==9.10.3
+extra-doc-files:    README.md
+extra-source-files: examples/*.txt
+
+source-repository head
+  type:     git
+  location: https://github.com/kemenyt/graph-connectivity.git
+
+common warnings
+  ghc-options:
+    -Wall -Wcompat -Widentities -Wincomplete-record-updates
+    -Wincomplete-uni-patterns -Wredundant-constraints -Wunused-packages
+
+common language
+  default-language: Haskell2010
+
+library
+  import:          warnings, language
+  hs-source-dirs:  src
+  exposed-modules:
+    Data.Graph.Connectivity
+    Data.Graph.Connectivity.MaxFlow
+    Data.Graph.Connectivity.Queue
+
+  build-depends:
+    , base        >=4.20 && <5
+    , containers  >=0.6  && <0.9
+
+executable graph-connectivity
+  import:         warnings, language
+  hs-source-dirs: app
+  main-is:        Main.hs
+  build-depends:
+    , base
+    , graph-connectivity

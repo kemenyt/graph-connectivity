@@ -1,0 +1,17 @@
+# The Petersen graph: an outer 5-cycle 0..4, an inner pentagram 5..9, and the
+# spokes i -- i+5. Vertex and edge connectivity 3.
+0 1
+1 2
+2 3
+3 4
+4 0
+0 5
+1 6
+2 7
+3 8
+4 9
+5 7
+7 9
+9 6
+6 8
+8 5

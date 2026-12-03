@@ -1,0 +1,7 @@
+packages: .
+
+-- Resolve dependencies against Hackage as it was on this date, so that a later
+-- release of a test dependency cannot change a clean build. Move it forward
+-- deliberately (`cabal update`, then a new date here).
+index-state: hackage.haskell.org 2026-12-02T20:51:29Z
+
